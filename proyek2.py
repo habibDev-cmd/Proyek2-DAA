@@ -52,4 +52,8 @@ def dijkstra(graf, asal, tujuan, wilayah):
         if d > jarak[u]:
             continue
         for v, c in graf[u]:
-            
+            if v in wilayah and d + c < jarak.get(v, float("inf")):
+                jarak[v] = d + c
+                heapq.heappush(antrean, (d + c, v))
+
+                return float("inf")  # jika tidak ada jalur dari asal ke tujuan
