@@ -1,0 +1,25 @@
+RUTE
+D&C      n=   50 tujuan=  847      0.078 ms     0.004 MB rekursi=1 cost=257
+Greedy   n=   50 tujuan=  847      0.071 ms     0.004 MB rekursi=0 cost=257
+D&C      n=  250 tujuan=  634      0.981 ms     0.044 MB rekursi=3 cost=659
+Greedy   n=  250 tujuan=  634      0.499 ms     0.018 MB rekursi=0 cost=659
+D&C      n= 1000 tujuan= 3093      2.881 ms     0.166 MB rekursi=5 cost=521
+Greedy   n= 1000 tujuan= 3093      3.635 ms     0.084 MB rekursi=0 cost=443
+D&C      n= 5000 tujuan=  629     66.999 ms     2.098 MB rekursi=8 cost=2697
+Greedy   n= 5000 tujuan=  629     71.949 ms     0.658 MB rekursi=0 cost=475
+BARANG
+DP        n=   15      0.400 ms     0.055 MB hasil=2637
+Backtrack n=   15      5.943 ms     0.001 MB hasil=(2637, True)
+DP        n=  100     17.788 ms     2.517 MB hasil=17204
+Backtrack n=  100  10000.172 ms     0.003 MB hasil=(12601, False)
+DP        n=  500    446.662 ms    64.563 MB hasil=90037
+Backtrack n=  500  10000.171 ms     0.020 MB hasil=(50320, False)
+DP        n= 2000   7530.411 ms  1027.999 MB hasil=367476
+Backtrack n= 2000  10000.478 ms     0.102 MB hasil=(204152, False)
+BATAS BACKTRACKING (W = 10 x n)
+n=10        0.1 ms (1602, True)
+n=15        4.8 ms (2637, True)
+n=20      147.7 ms (3761, True)
+n=22      602.9 ms (4265, True)
+n=24     2250.5 ms (4800, True)
+n=26     8947.2 ms (5010, True)
