@@ -41,7 +41,15 @@ def ambil_subgraf(node, graf, n):
     tujuan = max(urut, key=jauh)    # titik yang paling jauh dari titik 0
     return sub, tujuan
 
-# tes
-node, graf, barang = baca_data()
-sub, tujuan = ambil_subgraf(node, graf, 50)
-print(len(sub), tujuan)
+def dijkstra(graf, asal, tujuan, wilayah):
+    jarak = {asal: 0}             # biaya termurah yang sudah diketahui
+    antrean = [(0, asal)]        # antrean prioritas (biaya, titik)
+
+    while antrean:
+        d, u = heapq.heappop(antrean)
+        if u == tujuan:
+            return d
+        if d > jarak[u]:
+            continue
+        for v, c in graf[u]:
+            
