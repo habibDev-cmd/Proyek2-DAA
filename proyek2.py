@@ -17,7 +17,7 @@ def baca_data():                # buat ngebaca 3 file csv barang, node, dan jala
 
 
 
-def ambil_subgraf(node, graf, n):
+def ambil_subgraf(node, graf, n):               # untuk mengambil subgraf dari graf yang ada, dengan jumlah titik sebanyak n
     urut = []                         # titik yang dipilih
     sudah = {0}                      # titik yang sudah dikunjungi
     antre = deque([0])              # antrean dimulai lagi dari titik 0
@@ -97,4 +97,69 @@ def knapsack_bt(barang, W, batas_detik=10):         # inti dari fungsi knapsack 
     coba(0, 0, 0)
     return terbaik, selesai                                     # mengembalikan nilai maksimum yang ditemukan sejauh ini dan apakah pencarian selesai atau tidak   
 
+def rute_dc(node, graf, asal, tujuan, wilayah, dalam=1, catat=None):   # cari rute dengan cara belah peta
+    if catat is not None:                                   # kalau disuruh nyatat rekursi
+        catat["dalam"] = max(catat.get("dalam", 0), dalam)  # simpan rekursi yang paling dalam
+    if len(wilayah) <= 64 or asal == tujuan:                # kalau wilayahnya udah kecil atau udah sampai
+        return dijkstra(graf, asal, tujuan, wilayah)        # langsung selesaikan pakai dijkstra
 
+    urut = sorted(wilayah, key=lambda n: node[n][0])        # urutkan titik dari kiri ke kanan (koordinat x)
+    kiri = set(urut[:len(urut) // 2])                       # DIVIDE: setengah pertama jadi bagian kiri
+    kanan = wilayah - kiri                                  # sisanya jadi bagian kanan
+    sisi_asal = kiri if asal in kiri else kanan             # titik asal ada di bagian mana?
+    sisi_tujuan = wilayah - sisi_asal                       # bagian yang satunya lagi
+
+    hasil = float("inf")                                    # anggap dulu belum ada rute
+    if tujuan in sisi_asal:                                 # kalau asal dan tujuan satu bagian
+        hasil = rute_dc(node, graf, asal, tujuan, sisi_asal, dalam + 1, catat)   # CONQUER: cari di bagian itu aja
+    else:                                                   # kalau beda bagian
+        lintas = [(c, u, v) for u in sisi_asal for v, c in graf[u] if v in sisi_tujuan]   # kumpulkan jalan penyeberangan
+        if lintas:                                          # kalau ada jalan nyebrangnya
+            c, u, v = min(lintas)                           # pilih yang paling murah
+            hasil = (rute_dc(node, graf, asal, u, sisi_asal, dalam + 1, catat) + c +     # asal ke u, lalu nyebrang
+                     rute_dc(node, graf, v, tujuan, sisi_tujuan, dalam + 1, catat))      # GABUNG: tambah v ke tujuan
+
+    if hasil == float("inf"):                               # kalau buntu
+        hasil = dijkstra(graf, asal, tujuan, wilayah)               # cari ulang di wilayah gabungan
+    return hasil                                            
+
+def ukur(fungsi):                                           # alat ukur buat semua algoritma
+    mulai = time.perf_counter()                                     # catat jam mulai
+    hasil = fungsi()                                                # jalankan algoritmanya
+    ms = (time.perf_counter() - mulai) * 1000               # lama jalan, diubah ke milidetik
+
+    tracemalloc.start()                                     # mulai pantau memori
+    fungsi()                                                # jalankan lagi, khusus buat ukur memori
+    mb = tracemalloc.get_traced_memory()[1] / 1024 / 1024   # ambil memori puncak, ubah ke MB
+    tracemalloc.stop()                                      # berhenti pantau
+    return hasil, ms, mb                                   
+
+if __name__ == "__main__":                                  # program mulai jalan dari sini
+    sys.setrecursionlimit(5000)                             # naikkan batas rekursi (bawaannya 1000)
+    node, graf, barang = baca_data()                        # baca 3 file csv
+
+    print("RUTE")                                           # judul bagian rute
+    for n in (50, 250, 1000, 5000):                         # uji 4 ukuran peta
+        sub, t = ambil_subgraf(node, graf, n)               # ambil peta kecil dan tujuannya
+        wil = set(sub)                                      # semua titik di peta itu
+        catat = {}                                          # buat nyatat kedalaman rekursi
+        for nama, f in (("D&C", lambda: rute_dc(node, sub, 0, t, wil, catat=catat)),     # cara 1
+                        ("Greedy", lambda: dijkstra(sub, 0, t, wil))):                   # cara 2
+            hasil, ms, mb = ukur(f)                         # jalankan sambil diukur
+            rek = catat["dalam"] if nama == "D&C" else 0    # dijkstra nggak pakai rekursi
+            print(f"{nama} n={n} tujuan={t} waktu={ms:.3f} ms memori={mb:.3f} MB rekursi={rek} cost={hasil}")   # tampilkan
+
+    print("BARANG")                                         # judul bagian barang
+    for n, W in ((15, 150), (100, 1000), (500, 5000), (2000, 20000)):   # (jumlah barang, kapasitas truk)
+        data = barang[:n]                                   # ambil n barang pertama
+        for nama, f in (("DP", lambda: knapsack_dp(data, W)),            # cara 1
+                        ("Backtrack", lambda: knapsack_bt(data, W))):    # cara 2
+            hasil, ms, mb = ukur(f)                         # jalankan sambil diukur
+            print(f"{nama} n={n} waktu={ms:.3f} ms memori={mb:.3f} MB hasil={hasil}")    # tampilkan
+
+    print("BATAS BACKTRACKING")                             # cari sampai mana backtracking kuat
+    for n in (10, 15, 20, 22, 24, 26):                      # barangnya ditambah pelan-pelan
+        mulai = time.perf_counter()                         # catat jam mulai
+        hasil = knapsack_bt(barang[:n], 10 * n)             # kapasitas = 10 x jumlah barang
+        ms = (time.perf_counter() - mulai) * 1000           # hitung lamanya
+        print(f"n={n} waktu={ms:.1f} ms hasil={hasil}")     # tampilkan
