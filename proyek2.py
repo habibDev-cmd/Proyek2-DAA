@@ -22,7 +22,7 @@ def ambil_subgraf(node, graf, n):
     sudah = {0}                      # titik yang sudah dikunjungi
     antre = deque([0])              # antrean dimulai lagi dari titik 0
 
-    while antre and len(urut) < n:
+    while antre and len(urut) < n:      # untuk mengambil subgraf dari graf yang ada, dengan jumlah titik sebanyak n
         u = antre.popleft()
         urut.append(u)
         for v, _ in graf[u]:
@@ -71,22 +71,30 @@ def knapsack_dp(barang, W):         # fungsi untuk menghitung nilai maksimum yan
 
     return dp[N][W]
 
-def knapsack_bt(barang, W, batas_detik=10):         
+def knapsack_bt(barang, W, batas_detik=10):         # inti dari fungsi knapsack backtracking untuk menghitung nilai maksimum yang bisa didapatkan dengan kapasitas W menggunakan algoritma knapsack backtracking
     terbaik = 0                     # nilai maksimum yang ditemukan sejauh ini
     selesai = True                  # menandakan apakah pencarian selesai atau tidak
     hitung = 0                      # jumlah node yang sudah dihitung
-    akhir = time.perf_counter() + batas_detik
+    akhir = time.perf_counter() + batas_detik           # batas waktu pencarian
 
-    def coba(i, berat, nilai):
-        nonlocal terbaik, selesai, hitung
+    def coba(i, berat, nilai):                  # inti dari fungsi coba untuk menghitung nilai maksimum yang bisa didapatkan dengan kapasitas W menggunakan algoritma knapsack backtracking
+        nonlocal terbaik, selesai, hitung           # nonlocal digunakan untuk mengakses variabel di luar fungsi coba
         hitung += 1
-        if hitung % 1000 == 0 and time.perf_counter() > akhir:
+        if hitung % 1000 == 0 and time.perf_counter() > akhir:          # kondisi dimana jika jumlah node yang sudah dihitung lebih dari 1000 dan waktu pencarian sudah melebihi batas waktu, maka pencarian dihentikan
             selesai = False
         if not selesai:
             return
 
-        if  i == len(barang):
+        if  i == len(barang):                   # kondisi dimana jika semua barang sudah dicoba, maka nilai maksimum yang ditemukan sejauh ini akan dibandingkan dengan nilai maksimum yang ditemukan sebelumnya
             terbaik = max(terbaik, nilai)
             return
 
         b, v = barang[i]
+        if berat + b <= W:
+            coba(i + 1, berat + b, nilai  + v)                  # proses untuk mencoba barang berikutnya dengan menambahkan berat dan nilai barang yang sedang dicoba
+        coba(i + 1, berat, nilai)
+
+    coba(0, 0, 0)
+    return terbaik, selesai                                     # mengembalikan nilai maksimum yang ditemukan sejauh ini dan apakah pencarian selesai atau tidak   
+
+
