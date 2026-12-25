@@ -70,3 +70,23 @@ def knapsack_dp(barang, W):         # fungsi untuk menghitung nilai maksimum yan
                 dp[i][w] = max(dp[i][w], dp[i - 1][w - berat] + nilai)
 
     return dp[N][W]
+
+def knapsack_bt(barang, W, batas_detik=10):         
+    terbaik = 0                     # nilai maksimum yang ditemukan sejauh ini
+    selesai = True                  # menandakan apakah pencarian selesai atau tidak
+    hitung = 0                      # jumlah node yang sudah dihitung
+    akhir = time.perf_counter() + batas_detik
+
+    def coba(i, berat, nilai):
+        nonlocal terbaik, selesai, hitung
+        hitung += 1
+        if hitung % 1000 == 0 and time.perf_counter() > akhir:
+            selesai = False
+        if not selesai:
+            return
+
+        if  i == len(barang):
+            terbaik = max(terbaik, nilai)
+            return
+
+        b, v = barang[i]
