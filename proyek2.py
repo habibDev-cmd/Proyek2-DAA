@@ -41,19 +41,32 @@ def ambil_subgraf(node, graf, n):
     tujuan = max(urut, key=jauh)    # titik yang paling jauh dari titik 0
     return sub, tujuan
 
-def dijkstra(graf, asal, tujuan, wilayah):
+def dijkstra(graf, asal, tujuan, wilayah):                  # inti dari segala prosesnya = mencari biaya termurah dari titik 0 ke titik tujuan, lewat jalan-jalan yang ada di data
     jarak = {asal: 0}             # biaya termurah yang sudah diketahui
-    antrean = [(0, asal)]        # antrean prioritas (biaya, titik)
+    antrean = [(0, asal)]        # antrean (biaya, titik)
 
     while antrean:
-        d, u = heapq.heappop(antrean)
-        if u == tujuan:
-            return d
-        if d > jarak[u]:
+        d, u = heapq.heappop(antrean)           # ambil titik dengan biaya termurah
+        if u == tujuan:                         # jika sudah sampai tujuan, kembalikan biaya termurah
+            return d                            
+        if d > jarak[u]:                        
             continue
-        for v, c in graf[u]:
+        for v, c in graf[u]:                    
             if v in wilayah and d + c < jarak.get(v, float("inf")):
                 jarak[v] = d + c
                 heapq.heappush(antrean, (d + c, v))
 
                 return float("inf")  # jika tidak ada jalur dari asal ke tujuan
+
+def knapsack_dp(barang, W):         # fungsi untuk menghitung nilai maksimum yang bisa didapatkan dengan kapasitas W menggunakan algoritma knapsack dinamis
+    N = len(barang)                                         # jumlah barang
+    dp = [[0] * (W + 1) for _ in range(N +1)]                # tabel dynamic programming
+
+    for i in range(1, N + 1):                   # fungsi knapsack dinamis untuk menghitung nilai maksimum yang bisa didapatkan dengan kapasitas W
+        berat, nilai = barang[i -1]
+        for w in range(W +1):                   # membuat kondisi untuk setiap barang dan kapasitas yang tersedia
+            dp[i][w] = dp[i - 1][w]
+            if berat <= w:                      # jika berat barang lebih kecil atau sama dengan kapasitas, maka nilai maksimum bisa didapatkan dengan memilih barang tersebut atau tidak memilihnya
+                dp[i][w] = max(dp[i][w], dp[i - 1][w - berat] + nilai)
+
+    return dp[N][W]
